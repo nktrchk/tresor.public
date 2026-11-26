@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tresor — SSH keys in the chip, env behind Touch ID</title>
+<meta name="description" content="A menu bar app for the Mac: SSH keys that live in the Secure Enclave and env values handed to a program only after Touch ID. No cloud, no account, no network. Made in Berlin.">
+<meta name="color-scheme" content="light">
+<style>
+  * { box-sizing: border-box; }
+  html { background: #fff; }
+  body { margin: 0; background: #fff; color: #1a1a1a; font: 14.5px/1.7 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+  main { max-width: 560px; margin: 0 auto; padding: 72px 24px 96px; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: #1a1a1a; }
+  .quiet { color: #8a8a8a; }
+  header { position: relative; padding-right: 130px; }
+  /* the one loud thing on the page */
+  h1 { margin: 0; font-size: 58px; line-height: 1; font-weight: 800; letter-spacing: -3px; color: #000; }
+  /* …and the one joke: the mark, sprayed on, the paint still running */
+  .bear { position: absolute; right: -14px; top: -46px; width: 132px; height: auto; color: #000; transform: rotate(-7deg); pointer-events: none; }
+  .tag { position: relative; display: inline-block; color: #000; }
+  .tag svg { position: absolute; left: -6px; right: -10px; bottom: -9px; width: calc(100% + 16px); height: 12px; overflow: visible; }
+  .lead { margin: 28px 0 4px; font-size: 16px; color: #000; }
+  .button { display: inline-block; margin: 30px 0 10px; padding: 11px 22px; background: #000; color: #fff; border-radius: 6px; text-decoration: none; }
+  .button:hover { background: #333; }
+  .small { font-size: 12.5px; }
+  .sum { margin-top: -6px; word-break: break-all; }
+  h2 { margin: 64px 0 14px; padding-top: 22px; border-top: 1px solid #e6e6e6; font-size: 12.5px; font-weight: 400; color: #8a8a8a; letter-spacing: 0.3px; }
+  ul.facts { list-style: none; margin: 34px 0 0; padding: 0; }
+  ul.facts li { padding: 2px 0; }
+  ul.plain { margin: 0; padding-left: 18px; }
+  ul.plain li { margin: 0 0 10px; padding-left: 2px; }
+  ul.plain li::marker { color: #bbb; }
+  figure { margin: 0 0 30px; }
+  img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  img.narrow { max-width: 332px; }
+  figcaption { margin-top: 9px; font-size: 12.5px; color: #8a8a8a; }
+  pre { margin: 0 0 18px; padding: 14px 16px; background: #f6f6f6; border-radius: 8px; overflow-x: auto; font: inherit; font-size: 13px; line-height: 1.6; }
+  code { font: inherit; background: #f6f6f6; padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  dl { margin: 0; }
+  dt { margin-top: 16px; color: #000; }
+  dt:first-child { margin-top: 0; }
+  dd { margin: 2px 0 0; color: #555; }
+  footer { margin-top: 72px; padding-top: 22px; border-top: 1px solid #e6e6e6; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #8a8a8a; }
+  @media (max-width: 480px) { main { padding-top: 56px; } h1 { font-size: 44px; letter-spacing: -2px; } header { padding-right: 100px; } .bear { width: 104px; top: -40px; right: -10px; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>TRESOR</h1>
+  <svg class="bear" viewBox="-345 -360 690 720" role="img" aria-label="Tresor's mark, sprayed: a fingerprint with a bear's ears, the paint running">
+    <defs>
+      <filter id="spray" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="7" result="wobble"/>
+        <feDisplacementMap in="SourceGraphic" in2="wobble" scale="16" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="3" result="grain"/>
+        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -8 0 0 0 5.9" result="holes"/>
+        <feComposite in="rough" in2="holes" operator="in"/>
+      </filter>
+      <filter id="mist" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="16"/></filter>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M31.9 14.2A34 41.5 0 1 0 -31.9 14.2 M72.1 61.6A88 107.4 0 0 0 18.3 -105.0 M-27.2 -102.1A88 107.4 0 0 0 -72.1 61.6 M108.8 111.4A142 173.2 0 1 0 -108.8 111.4 M169.7 119.6A196 239.1 0 0 0 92.0 -211.1 M6.8 -239.0A196 239.1 0 0 0 -131.1 177.7 M249.0 -26.6A250 305.0 0 0 0 -249.0 -26.6 M244.9 -223.8A62 62.0 0 1 0 137.0 -281.2 M-137.0 -281.2A62 62.0 0 1 0 -244.9 -223.8" stroke-width="44" opacity="0.13" filter="url(#mist)"/>
+      <g filter="url(#spray)"><path d="M31.9 14.2A34 41.5 0 1 0 -31.9 14.2 M72.1 61.6A88 107.4 0 0 0 18.3 -105.0 M-27.2 -102.1A88 107.4 0 0 0 -72.1 61.6 M108.8 111.4A142 173.2 0 1 0 -108.8 111.4 M169.7 119.6A196 239.1 0 0 0 92.0 -211.1 M6.8 -239.0A196 239.1 0 0 0 -131.1 177.7 M249.0 -26.6A250 305.0 0 0 0 -249.0 -26.6 M244.9 -223.8A62 62.0 0 1 0 137.0 -281.2 M-137.0 -281.2A62 62.0 0 1 0 -244.9 -223.8" stroke-width="30"/><path d="M-131.1 177.7v150" stroke-width="17"/><circle cx="-131.1" cy="327.7" r="12.2" fill="currentColor" stroke="none"/><path d="M108.8 111.4v88" stroke-width="15"/><circle cx="108.8" cy="199.4" r="10.8" fill="currentColor" stroke="none"/><path d="M-72.1 61.6v62" stroke-width="13"/><circle cx="-72.1" cy="123.6" r="9.4" fill="currentColor" stroke="none"/><path d="M169.7 119.6v205" stroke-width="18"/><circle cx="169.7" cy="324.6" r="13.0" fill="currentColor" stroke="none"/><path d="M-249.0 -26.6v120" stroke-width="14"/><circle cx="-249.0" cy="93.4" r="10.1" fill="currentColor" stroke="none"/></g>
+    </g>
+  </svg>
+</header>
+
+<p class="lead">SSH keys in the chip.<br>Env behind Touch ID.</p>
+<p>A menu bar app for the Mac. It keeps two kinds of secrets and asks for your finger before either is used.</p>
+
+<!-- the next three lines are filled in by: build.sh --from Tresor.app --zip (version, link and sha256 of the release) -->
+<a class="button" href="https://github.com/nktrchk/tresor.public/releases/download/v2026.11.001/Tresor-2026.11.001.zip">Download for Mac</a>
+<p class="small quiet">Version 2026.11.001 · Apple silicon · macOS 15 or newer · signed and notarized</p>
+<p class="small quiet sum">sha256 <span id="sha256">f5c49f4350f8b4f895cceff225da316354cf6a0ff82507d1939e5d54522e2306</span></p>
+
+<ul class="facts">
+  <li>Keys in the chip.</li>
+  <li>Env locked by the chip.</li>
+  <li>No cloud, no account, no network.</li>
+  <li><span class="tag">Made in Berlin.<svg viewBox="0 0 150 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7C22 1 38 12 60 6S98 1 116 7s22 2 31-3" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" filter="url(#spray)"/></svg></span></li>
+</ul>
+
+<h2>what it does</h2>
+<ul class="plain">
+  <li><strong>SSH keys</strong> are made inside the Mac's Secure Enclave and can never be copied out. Tresor is the SSH agent: <code>ssh</code> and <code>git</code> ask Tresor, Tresor asks the chip, the chip asks for Touch ID.</li>
+  <li><strong>Env values</strong> — what you would put in a <code>.env</code> file — are stored encrypted and handed to a program only after your touch. Nothing in plain text on disk; nothing to commit by mistake.</li>
+</ul>
+
+<h2>look</h2>
+<figure><img class="narrow" src="img/panel.png" width="332" height="425" alt="The menu bar panel: a switch for the SSH agent, recent logins, vaults with their services."><figcaption>The menu bar: agent switch, recent logins, vaults.</figcaption></figure>
+<figure><img src="img/vault.png" width="720" height="690" alt="A vault in the window: env values listed by name, with copy and show buttons."><figcaption>A vault. Names are listed; values appear only after Touch ID.</figcaption></figure>
+<figure><img src="img/welcome.png" width="720" height="600" alt="The first-launch screen with three switches: start at login, install the tresor command, add it to the shell's path."><figcaption>First launch. It sets itself up; nothing needs your password.</figcaption></figure>
+
+<h2>use</h2>
+<p>Open the app. It moves itself to Applications and sets itself up. Then, for SSH, two lines at the end of <code>~/.ssh/config</code>:</p>
+<pre><code>Host *
+  IdentityAgent ~/.ssh/keys/agent.sock</code></pre>
+<p>For env values, the <code>tresor</code> command:</p>
+<pre><code># store a .env: paste it, then Ctrl-D
+tresor create work api staging
+
+# run a program with those values
+tresor run work api staging -- npm start
+
+# give a command only what it needs
+tresor run --only DATABASE_URL \
+  work api staging -- ./migrate.sh
+
+# names only, never values
+tresor list
+
+# what ran with your values, and who asked
+tresor log</code></pre>
+<p>The Touch ID prompt names the values, the whole command and who asked. That prompt is where you decide.</p>
+
+<h2>cryptography</h2>
+<p class="quiet">Only Apple's own libraries. No third-party code.</p>
+<dl>
+  <dt>SSH key</dt><dd>ECDSA P-256, generated in the Secure Enclave. The chip enforces Touch ID per signature, not the app.</dd>
+  <dt>Env value</dt><dd>One-time P-256 key → ECDH with a key in the chip → HKDF-SHA256 → AES-256-GCM. Storing needs a public key; reading needs the chip and your touch.</dd>
+  <dt>Backup</dt><dd>AES-256-GCM, key from PBKDF2-HMAC-SHA256 with 600,000 rounds. Passphrase: 8 random words, about 130 bits.</dd>
+  <dt>The app</dt><dd>Developer ID, notarized, hardened runtime.</dd>
+</dl>
+
+<h2>what it does not do</h2>
+<ul class="plain">
+  <li>It does not control a program you approved. That program has the values while it runs.</li>
+  <li>It does not stop a program that asks for your touch under a false name. Read the prompt.</li>
+  <li>"Touch ID" always means Touch ID or the Mac's password.</li>
+  <li>Names are not encrypted. Only values are.</li>
+  <li>It is not a wall against AI coding agents. It keeps values out of a conversation by accident; give agents keys that are cheap to lose.</li>
+  <li>SSH keys cannot be backed up. A lost Mac is a lost key. Keep a second way into your servers.</li>
+</ul>
+
+<h2>more</h2>
+<p>The full guide — concepts, use, cryptography, limits — is <a href="https://github.com/nktrchk/tresor.public/blob/main/GUIDE.md">GUIDE.md</a>. Installing and removing: <a href="https://github.com/nktrchk/tresor.public/blob/main/INSTALL.md">INSTALL.md</a>.</p>
+<p>Found a hole? Good. <a href="https://github.com/nktrchk/tresor.public/issues">Open an issue</a> — for something that puts people at risk, <a href="https://github.com/nktrchk/tresor.public/security/advisories/new">report it privately</a> first.</p>
+<p class="quiet">The code is not public for now. The app is signed with the Developer ID of Ciao Apps LTD and notarized by Apple.</p>
+
+<footer><span>Ciao Apps LTD</span><span>Berlin · 2026</span></footer>
+
+</main>
+</body>
+</html>
